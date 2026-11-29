@@ -22,6 +22,14 @@ IMAGES = {
 }
 ENTRY = {"attn_i8_mixed_sm89": "sol_attn_i8_mixed", "attn_i8_sm89": "sol_attn_i8", "attn_i8_sm120a": "sol_attn_i8", "attn_fp4_sm120a": "sol_attn_fp4", "pack_sm89": "sol_pack_v",
          "pack_fp4_sm120a": "sol_pack_k4", "attn_i8_mixed_sm120a": "sol_attn_i8_mixed", "attn_fp4_mixed_sm120a": "sol_attn_fp4_mixed"}
+# RTX Spark / DGX Spark (sm_121a, ptxas 12.9 or later): the sm_120a images rebuilt for that target
+for _image in [i for i in IMAGES if i.endswith("sm120a")]:
+    IMAGES[_image.replace("sm120a", "sm121a")] = (IMAGES[_image][0], "121a", IMAGES[_image][2])
+    ENTRY[_image.replace("sm120a", "sm121a")] = ENTRY[_image]
+
+
+def target(name):
+    return "sm_121a" if "121" in name else "sm_120a" if "120" in name else "sm_89"
 
 
 def main():
@@ -47,9 +55,8 @@ if __name__ == "__main__":
     folder.mkdir(exist_ok=True)
     for source in sorted((HERE/"ptx").glob("*.ptx")):
         name = source.stem
-        arch = "sm_120a" if "120" in name else "sm_89"
-        for target in ((arch,"sm_120a") if name=="pack_sm89" else (arch,)):
-            output = "pack_sm120a" if name=="pack_sm89" and target=="sm_120a" else name
-            subprocess.run([args.ptxas, "-arch="+target, str(source), "-o", str(folder/(output+".cubin"))], check=True)
+        for arch in (("sm_89", "sm_120a", "sm_121a") if name == "pack_sm89" else (target(name),)):
+            output = f"pack_sm{arch[3:]}" if name == "pack_sm89" and arch != "sm_89" else name
+            subprocess.run([args.ptxas, "-arch="+arch, str(source), "-o", str(folder/(output+".cubin"))], check=True)
     for manifest in (HERE/"ptx").glob("route_*.json"):
         shutil.copyfile(manifest,folder/manifest.name)

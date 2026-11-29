@@ -25,6 +25,7 @@ _K8_RECORD, _K4_RECORD, _C_RECORD = 16640, 12816, 6208                    # as i
 _SHARED = {False: 2 * _K8_RECORD + _C_RECORD + 8480, True: 2 * _K4_RECORD + _C_RECORD + 8480}
 _MAX_LAUNCH = 1 << 37  # query x key pairs of one launch: bounds the time of one driver submission
 _IMAGES = Path(__file__).with_name("images")
+_ARCH = {(8, 9): "sm89", (12, 0): "sm120a", (12, 1): "sm121a"}  # image suffix: Ada, RTX 50 / RTX PRO, RTX Spark / DGX Spark
 
 
 @lru_cache(None)
@@ -36,7 +37,7 @@ def supported(device, dtype=torch.bfloat16):
     """Packed BF16-input kernels on Ada and GeForce Blackwell, outside autograd and compilation."""
     index = device.index if device.index is not None else (torch.cuda.current_device() if device.type == "cuda" else None)
     return (device.type == "cuda" and torch.version.hip is None and dtype == torch.bfloat16
-            and _capability(index) in ((8, 9), (12, 0))
+            and _capability(index) in _ARCH
             and not torch.is_grad_enabled() and not torch.compiler.is_compiling())
 
 
@@ -54,8 +55,8 @@ def usable(q, k, v):
 def _kernels(device_index, image, names):
     from .. import native
     device = torch.device("cuda", device_index)
-    if image == "pack_sm89" and _capability(device_index) == (12,0):
-        image = "pack_sm120a"
+    if image == "pack_sm89" and _capability(device_index) != (8, 9):
+        image = f"pack_{_ARCH[_capability(device_index)]}"
     module = native.load_image(device, _IMAGES / f"{image}.cubin")
     def launcher(name):
         module.function(name)
@@ -80,7 +81,7 @@ def allocate(tokens, heads, device, *, fp4=False, mixed=False):
 def _launch(state, x, names, extra=()):
     heads, blocks, record = state["kv"].shape
     index = x.device.index if x.device.index is not None else torch.cuda.current_device()
-    kernels = _kernels(index, "pack_fp4_sm120a" if names == ("sol_pack_k4",) else "pack_sm89", ("sol_pack_k", "sol_v_peak", "sol_pack_v") if names != ("sol_pack_k4",) else names)
+    kernels = _kernels(index, f"pack_fp4_{_ARCH[_capability(index)]}" if names == ("sol_pack_k4",) else "pack_sm89", ("sol_pack_k", "sol_v_peak", "sol_pack_v") if names != ("sol_pack_k4",) else names)
     with torch.cuda.device(index):
         for name in names:
             source = [x, state["peak"]] if name != "sol_v_peak" and "v" in name else [x]
@@ -146,7 +147,7 @@ def attention(q, prepared, *, tau=1.0, scale=None, sink_tokens=0, sink_start=Non
         route.append(select(q, *prepared[6], mean, var, scale, tau, sinks))
         precision += "_mixed"
     name = f"sol_attn_{precision}"
-    arch = "sm89" if _capability(index) == (8, 9) else "sm120a"
+    arch = _ARCH[_capability(index)]
     kernel = _kernels(index, f"attn_{precision}_{arch}", (name,))[name]
     args = [q, kv, c, mean, var, vscale, out, *route, scale, float(tau), *sinks, 0, 0, tokens, heads, blocks,
             q.stride(1) * 2, q.stride(2) * 2, out.stride(1) * 2, out.stride(2) * 2]

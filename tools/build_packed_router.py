@@ -17,7 +17,7 @@ sys.modules[spec.name] = kernels
 spec.loader.exec_module(kernels)
 
 parser = argparse.ArgumentParser()
-parser.add_argument("architectures", nargs="+", type=int, choices=[89, 120])
+parser.add_argument("architectures", nargs="+", type=int, choices=[89, 120, 121])
 args = parser.parse_args()
 for arch in args.architectures:
     shapes = {}
