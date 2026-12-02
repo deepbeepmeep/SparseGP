@@ -80,7 +80,7 @@ If migrating from SpargeAttention, uninstall its distribution before installing 
 
 ```shell
 python -m pip uninstall -y spas-sage-attn
-python -m pip install https://github.com/deepbeepmeep/SparseGP/releases/download/v1.2.1/sparsegp-1.2.1-py3-none-any.whl
+python -m pip install https://github.com/deepbeepmeep/SparseGP/releases/download/v1.2.2/sparsegp-1.2.2-py3-none-any.whl
 ```
 
 The CUDA and HIP paths run without Triton, including the packed Ada and Blackwell router shipped as device code. If a native image cannot load, SparseGP uses its optimized tiled INT8 Triton kernel when the installed compiler supports the GPU. Blackwell requires Triton 3.3 or later for this fallback. On Turing and RDNA 2 the fallback uses packed four-byte integer dot products. Check the actual selection with `backend_for(torch.device("cuda", 0))`. CUDA and HIP both use PyTorch's `cuda` device name.

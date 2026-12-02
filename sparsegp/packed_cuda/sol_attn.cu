@@ -606,8 +606,17 @@ extern "C" __global__ void KERNEL_NAME(
         P[j][3] = e4m3x4(ex2(S[4 * j + 2][2]), ex2(S[4 * j + 2][3]), ex2(S[4 * j + 3][2]), ex2(S[4 * j + 3][3]));
       }
       if (__any_sync(0xffffffffu, (D0 - F0 > FLUSH_AT) | (D1 - F1 > FLUSH_AT))) flush();
+#if BULK
       rowsum_e4m3(D0, D1, P[0]);
       rowsum_e4m3(D0, D1, P[1]);
+#else
+      // SM89's FP32 accumulator of FP8 products has 13 mantissa bits (FP22): a total accumulated in it stops growing at 2^21, where
+      // its step reaches the largest probability. The sum of the block starts from zero there and is added in FP32.
+      float block0 = 0.f, block1 = 0.f;
+      rowsum_e4m3(block0, block1, P[0]);
+      rowsum_e4m3(block0, block1, P[1]);
+      D0 += block0; D1 += block1;
+#endif
       #pragma unroll
       for (int n = 0; n < 8; ++n) {  // 16 channels
         uint32_t vb[2][4];

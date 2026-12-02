@@ -5244,12 +5244,14 @@ $L__BB0_145:
 	xor.b32  	%r4083, %r4083, 1;
 	and.b32  	%r3888, %r509, 496;
 	mov.u32 	%r2995, 943208504;
+	mov.f32 	%f3192, 0f00000000;
+	mov.f32 	%f3193, %f3192;
 	// begin inline asm
-	mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%f4057, _, %f4059, _}, {%r2912,%r2913,%r2914,%r2915}, {%r2995,%r2995}, {%f4057, 0., %f4059, 0.};
+	mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%f3192, _, %f3193, _}, {%r2912,%r2913,%r2914,%r2915}, {%r2995,%r2995}, {%f3192, 0., %f3193, 0.};
 
 	// end inline asm
 	// begin inline asm
-	mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%f4057, _, %f4059, _}, {%r2916,%r2917,%r2918,%r2919}, {%r2995,%r2995}, {%f4057, 0., %f4059, 0.};
+	mma.sync.aligned.m16n8k32.row.col.f32.e4m3.e4m3.f32 {%f3192, _, %f3193, _}, {%r2916,%r2917,%r2918,%r2919}, {%r2995,%r2995}, {%f3192, 0., %f3193, 0.};
 
 	// end inline asm
 	add.s32 	%r3399, %r3888, 8448;
@@ -5479,6 +5481,8 @@ $L__BB0_145:
 	mma.sync.aligned.m16n8k32.row.col.f16.e4m3.e4m3.f16 {%r4085,%r4084}, {%r2916,%r2917,%r2918,%r2919}, {%r3353,%r3354}, {%r4085,%r4084};
 
 	// end inline asm
+	add.f32 	%f4057, %f4057, %f3192;
+	add.f32 	%f4059, %f4059, %f3193;
 	setp.ne.s32 	%p226, %r4082, 0;
 	mov.u32 	%r4081, %r243;
 	@%p226 bra 	$L__BB0_92;
