@@ -4,11 +4,7 @@ The Sol³ routing method is by Guoxin Fan and coauthors.
 Original repository: https://github.com/FofGofx/sol3
 The packed CUDA code in sparsegp/packed_cuda and projection packing in sparsegp/csrc/prepare.py are from WanGP by DeepBeepMeep,
 using the Sol-Attn routing of NVIDIA's Sana project. Its original license
-is included at sparsegp/packed_cuda/LICENSE.txt.
-The dense hybrid package includes Sol-Attn2 code from NVIDIA Sana
-(https://github.com/NVlabs/Sana) and SageGP code under Apache-2.0.
-For the modified files and WanGP contributions see sparsegp/hybrid/NOTICE.md
-and sparsegp/hybrid/LICENSE.txt. The SpargeAttention fork
+is included at sparsegp/packed_cuda/LICENSE.txt. The SpargeAttention fork
 and the other SparseGP device kernels are distributed under the Apache License 2.0.
 
 The previous release used AMD rocWMMA under the following notice.

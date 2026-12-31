@@ -4,15 +4,6 @@
 
 The fork is based on [SpargeAttention](https://github.com/thu-ml/SpargeAttn). Its original documentation, paper and citation are preserved in [README_SpargeAttention.md](README_SpargeAttention.md). The hierarchical routing method comes from [Sol³ by Fan and coauthors](https://github.com/FofGofx/sol3). WanGP contributed the packed INT8 and NVFP4 paths.
 
-## Sage3 GP dense backend
-
-[SageGP 1.0.8](https://github.com/deepbeepmeep/SageGP/releases/tag/v1.0.8) Fast can load `sparsegp.hybrid` on SM120a and SM121a. It uses
-SageGP error-feedback Q/K packing, Sol-Exp and FP4 probability/value products.
-All keys participate. The separate `sol3_attention` API and its sparsity
-settings are unchanged. Rebuild the packaged images with CUDA 13.1 using
-`python sparsegp/hybrid/build.py --arch sm_120a` or `--arch sm_121a`.
-See [the hybrid notices](sparsegp/hybrid/NOTICE.md).
-
 ## Attention modes
 
 | Mode | Inputs | Behavior |
@@ -89,7 +80,7 @@ If migrating from SpargeAttention, uninstall its distribution before installing 
 
 ```shell
 python -m pip uninstall -y spas-sage-attn
-python -m pip install https://github.com/deepbeepmeep/SparseGP/releases/download/v1.2.3/sparsegp-1.2.3-py3-none-any.whl
+python -m pip install https://github.com/deepbeepmeep/SparseGP/releases/download/v1.2.2/sparsegp-1.2.2-py3-none-any.whl
 ```
 
 The CUDA and HIP paths run without Triton, including the packed Ada and Blackwell router shipped as device code. If a native image cannot load, SparseGP uses its optimized tiled INT8 Triton kernel when the installed compiler supports the GPU. Blackwell requires Triton 3.3 or later for this fallback. On Turing and RDNA 2 the fallback uses packed four-byte integer dot products. Check the actual selection with `backend_for(torch.device("cuda", 0))`. CUDA and HIP both use PyTorch's `cuda` device name.
